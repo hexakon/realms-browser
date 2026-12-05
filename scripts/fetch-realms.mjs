@@ -23,11 +23,12 @@ const CATEGORIES = {
 
 mkdirSync(CACHE, { recursive: true })
 
-// 'live' + the official Java title = device-code login, no Azure app registration.
+// Device-code login with the Switch title, same as mineflayer uses for Java.
+// The Java launcher title (Titles.MinecraftJava) is refused Xbox title auth (403).
 const flow = new Authflow('realms-browser', CACHE, {
 	flow: 'live',
-	authTitle: Titles.MinecraftJava,
-	deviceType: 'Win32'
+	authTitle: Titles.MinecraftNintendoSwitch,
+	deviceType: 'Nintendo'
 })
 const { token, profile } = await flow.getMinecraftJavaToken({ fetchProfile: true })
 if (!token || !profile?.id) throw new Error('auth returned no token/profile')
