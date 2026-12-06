@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import pkg from 'prismarine-auth'
+import { openHistory, recordChanges, today } from './history.mjs'
 const { Authflow, Titles } = pkg
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -60,3 +61,6 @@ for (const [file, body] of results) {
 	writeFileSync(`${ROOT}src/lib/api/${file}.json`, JSON.stringify(body))
 	console.log(`${file}.json: ${body.templates.length} templates`)
 }
+
+// Diffs against the db's own last state, so a failed run is caught up by the next one.
+recordChanges(openHistory(), today(), results.flatMap(([, body]) => body.templates))
