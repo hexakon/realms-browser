@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import Timeline from '$lib/Timeline.svelte';
+    import Timeline, { FIRST_ID_AFTER_LAUNCH } from '$lib/Timeline.svelte';
     import Map from '$lib/Map.svelte';
     let { data } = $props();
     const CATEGORIES: Record<string, string> = {
@@ -51,4 +51,8 @@
 </div>
 {#if !data.map.listed}<p class="mt-2 text-red text-center">Currently delisted</p>{/if}
 
-<Timeline days={data.days} start={data.start} single />
+<Timeline days={data.days} start={data.start} single first={data.first} startNote={
+    data.id >= FIRST_ID_AFTER_LAUNCH ? null
+    : data.first ? 'This map was first published before the site started tracking map history on this day. At the time, the map had these info:'
+    : 'This map was first published and delisted at some point before the site started tracking map history on this day.'
+} />

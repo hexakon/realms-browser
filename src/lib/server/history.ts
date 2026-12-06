@@ -53,6 +53,7 @@ export function mapIndex() {
 }
 
 // Days newest first; each day groups its changes per map.
+// For one map, the start snapshot is included as the last day.
 export function timeline(mapId?: number): Day[] {
 	const rows = db
 		.prepare(
@@ -74,7 +75,7 @@ export function timeline(mapId?: number): Day[] {
 			change.new = s.img = `${r.map_id}-${r.date}`
 		}
 		if (r.field === 'name') s.name = r.new ?? ''
-		if (r.date === start) continue
+		if (r.date === start && mapId === undefined) continue
 
 		if (days.at(-1)?.date !== r.date) days.push({ date: r.date, since: gaps.find((g) => g.to === r.date)?.from, maps: [] })
 		const day = days.at(-1)!

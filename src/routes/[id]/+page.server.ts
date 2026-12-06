@@ -17,5 +17,8 @@ export const load: PageServerLoad = ({ params }) => {
 		const i = list.findIndex((m) => m.id === id)
 		return { prev: list[i - 1], next: list[i + 1] }
 	}
-	return { start, id, map, days: timeline(id), all: near(all), cat: near(cat) }
+	const days = timeline(id)
+	// the map as recorded when tracking started; undefined if it wasn't listed then
+	const first = days.at(-1)?.date === start ? days.pop()!.maps[0] : undefined
+	return { start, id, map, first, days, all: near(all), cat: near(cat) }
 }
