@@ -37,10 +37,10 @@ export function mapInfo(id: number) {
 	}
 }
 
-// Latest name and type of every map, sorted by id. Built once per build, shared by all /[id] pages.
-const byId = new Map<number, { id: number; name: string; type: string }>()
-for (const r of db.prepare("SELECT map_id, field, value FROM changes WHERE field IN ('name', 'type') ORDER BY date").all() as { map_id: number; field: 'name' | 'type'; value: string }[]) {
-	const m = byId.get(r.map_id) ?? { id: r.map_id, name: '', type: '' }
+// Latest name, type and listed ('1' or '0') of every map, sorted by id. Built once per build, shared by all /[id] pages.
+const byId = new Map<number, { id: number; name: string; type: string; listed: string }>()
+for (const r of db.prepare("SELECT map_id, field, value FROM changes WHERE field IN ('name', 'type', 'listed') ORDER BY date").all() as { map_id: number; field: 'name' | 'type' | 'listed'; value: string }[]) {
+	const m = byId.get(r.map_id) ?? { id: r.map_id, name: '', type: '', listed: '' }
 	m[r.field] = r.value
 	byId.set(r.map_id, m)
 }

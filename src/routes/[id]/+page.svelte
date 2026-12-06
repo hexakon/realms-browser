@@ -19,11 +19,6 @@
     <meta name="description" content={`Update history of ${data.map.name} on Realms.`}>
 </svelte:head>
 
-<header class="flex flex-wrap md:justify-center bg-orange-900 text-white">
-    <a href={resolve('/')} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors">← CURRENT LIBRARY</a>
-    <a href={resolve('/timeline')} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors">↑ TIMELINE</a>
-</header>
-
 <h1 class="sr-only">{data.map.name}</h1>
 {#snippet arrow(m: { id: number; name: string } | undefined, label: string, next: boolean, empty = `no ${next ? 'next' : 'previous'} map`)}
     {#if m}

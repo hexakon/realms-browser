@@ -13,6 +13,15 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+{#if page.route.id !== '/'}
+	<header class="flex flex-wrap md:justify-center bg-orange-900 text-white">
+		<a href={resolve('/')} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors">← CURRENT LIBRARY</a>
+		{#each ['/timeline', '/mapdex'] as const as path}
+			<a href={resolve(path)} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors" class:bg-orange-600={page.route.id === path}>{path.slice(1).toUpperCase()}</a>
+		{/each}
+	</header>
+{/if}
+
 {@render children()}
 
 <!-- <div style="display:none">
