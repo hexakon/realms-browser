@@ -19,7 +19,7 @@
             class:text-green={type==='EXPERIENCE'}
             class:text-darkaqua={type==='WORLD_TEMPLATE'}
             class:text-gold={type==='INSPIRATION'}
-        >{MAPPING[type]}
+        >{MAPPING[type] ?? 'unknown'}
         </span><br>
     {/if}
     <div class="flex flex-row mb-4">
