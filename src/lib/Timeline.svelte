@@ -8,6 +8,7 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import type { Day, Entry } from '$lib/server/history';
+    import TimelineMap from '$lib/TimelineMap.svelte';
 
     // single: all entries are the same map, so skip the per-entry map header
     // startNote: replaces the "started tracking" text; null hides that entry entirely
@@ -41,6 +42,10 @@
     // first sightings (added / first relisting) carry the whole map as "changes"; the map page has those
     const shown = (m: Entry) => (!single && m.changes.some((c) => c.field === 'listed' && c.old === null) ? m.changes.filter((c) => c.field === 'listed') : m.changes);
     const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
+    // a delisting that came with field edits needs the full row, so it goes with "changed".
+    // relisting always bumps the version, which the card shows, so relisted stays a card.
+    const group = (m: Entry) => (kind(m) !== 'relisted' && shown(m).length > 1 ? 'changed' : kind(m));
+    const groups = (day: Day) => COUNTS.map(([k, color]) => [k, color, day.maps.filter((m) => group(m) === k)] as const).filter(([, , ms]) => ms.length);
 </script>
 
 {#snippet entry(m: Entry)}
@@ -120,9 +125,30 @@
                 </p>
             {/if}
             <div class="peer-checked:hidden flex flex-col gap-3">
-                {#each day.maps as m (m.id)}
-                    {@render entry(m)}
-                {/each}
+                {#if single}
+                    {#each day.maps as m (m.id)}
+                        {@render entry(m)}
+                    {/each}
+                {:else}
+                    {#each groups(day) as [k, color, ms] (k)}
+                        <div>
+                            <p class="mb-1 text-sm {color}">{k}</p>
+                            {#if k === 'changed'}
+                                <div class="flex flex-col gap-3">
+                                    {#each ms as m (m.id)}
+                                        {@render entry(m)}
+                                    {/each}
+                                </div>
+                            {:else}
+                                <div class="gap-3 grid grid-cols-2 sm:grid-cols-3">
+                                    {#each ms as m (m.id)}
+                                        <TimelineMap id={m.id} name={m.name} img={m.img} version={k === 'relisted' ? m.changes.find((c) => c.field === 'version') : undefined} />
+                                    {/each}
+                                </div>
+                            {/if}
+                        </div>
+                    {/each}
+                {/if}
             </div>
         </li>
     {/each}
