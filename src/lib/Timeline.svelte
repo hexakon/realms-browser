@@ -38,6 +38,8 @@
         ['changed', 'text-yellow']
     ] as const;
     const counts = (day: Day) => COUNTS.map(([k, color]) => [k, color, day.maps.filter((m) => kind(m) === k).length] as const).filter(([, , n]) => n);
+    // first sightings (added / first relisting) carry the whole map as "changes"; the map page has those
+    const shown = (m: Entry) => (!single && m.changes.some((c) => c.field === 'listed' && c.old === null) ? m.changes.filter((c) => c.field === 'listed') : m.changes);
     const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
 </script>
 
@@ -54,7 +56,7 @@
                 <span class="font-five text-darkgray text-xs">#{m.id}</span>
             {/if}
             <ul class="text-sm">
-                {#each m.changes as c (c.field)}
+                {#each shown(m) as c (c.field)}
                     <li>
                         {#if c.field === 'listed'}
                             <span class={c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'text-aqua' : c.new === '1' ? 'text-green' : 'text-red'}>
@@ -86,8 +88,13 @@
     </div>
 {/snippet}
 
+<!-- ponytail: checkbox + peer-checked instead of a click handler, these pages ship with csr = false (no JS) -->
 {#snippet dot()}
-    <span class="top-1 -left-[7px] absolute bg-orange-600 w-3 h-3"></span>
+    <input
+        type="checkbox"
+        aria-label="Hide maps"
+        class="peer top-1 -left-[7px] absolute bg-orange-600 checked:bg-stone-500 hover:bg-orange-400 w-3 h-3 transition-colors appearance-none cursor-pointer"
+    />
 {/snippet}
 
 <ol class="mx-auto my-8 px-4 max-w-3xl text-white">
@@ -112,7 +119,7 @@
                     {/each}
                 </p>
             {/if}
-            <div class="flex flex-col gap-3">
+            <div class="peer-checked:hidden flex flex-col gap-3">
                 {#each day.maps as m (m.id)}
                     {@render entry(m)}
                 {/each}
@@ -125,7 +132,7 @@
             <time datetime={start} class="block mb-1 text-gold">{start}</time>
             <p class="text-gray text-sm">{startNote ?? 'This site began tracking history.'}</p>
             {#if first}
-                <div class="mt-3">
+                <div class="peer-checked:hidden mt-3">
                     <!-- the "listed" line would read as a relisting; the note above covers it -->
                     {@render entry({ ...first, changes: first.changes.filter((c) => c.field !== 'listed') })}
                 </div>
