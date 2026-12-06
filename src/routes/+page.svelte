@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
     import MapList from '$lib/MapList.svelte';
 
 	import minigame from '$lib/api/minigame.json'
@@ -131,6 +132,9 @@
 		<span class="text-darkaqua">{worldtemp.total}</span> world templates, and
 		<span class="text-gold">{inspiration.total}</span> inspirations
 	</p>
+	<a href={resolve('/timeline')} class="bg-stone-600 hover:bg-stone-500 mt-4 px-4 py-1 text-yellow transition-colors">
+		See full timeline
+	</a>
 </div>
 
 {#if categorize}

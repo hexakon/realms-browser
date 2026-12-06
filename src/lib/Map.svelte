@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { resolve } from '$app/paths';
     const MAPPING = {
         MINIGAME: 'minigame',
         ADVENTUREMAP: 'adventure',
@@ -24,9 +25,9 @@
     <div class="flex flex-row mb-4">
         <img src={`data:image/png;base64,${image}`} alt="icon" width=160 height=160 class="drop-shadow-lg mr-4 w-24 h-24">
         <div class="flex flex-col justify-between min-w-0 wrap-break-word">
-            <p class="text-white">
+            <a href={resolve('/[id]', { id: String(id) })} class="text-white hover:underline">
                 {name}
-            </p>
+            </a>
             <p class="text-gray text-sm">{author}</p>
             <p class="text-darkgray text-sm">{recommendedPlayers}</p>
         </div>
@@ -46,9 +47,9 @@
         {:else}
             <div class="flex flex-1 justify-center items-center"></div>
         {/if}
-        <div class="flex flex-col flex-1 justify-center items-center p-1 text-gray">
+        <a href={resolve('/[id]', { id: String(id) })} class="flex flex-col flex-1 justify-center items-center p-1 text-gray hover:underline">
             {version}
             {#if show_id}<span class="-m-1 font-five text-darkgray text-xs">#{id}</span>{/if}
-        </div>
+        </a>
     </div>
 </div>
