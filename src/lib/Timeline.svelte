@@ -13,6 +13,10 @@
         WORLD_TEMPLATE: 'world template',
         INSPIRATION: 'inspiration'
     };
+    // Maps below this id were released before tracking began, so a first sighting
+    // after launch is a relisting. Not derivable from the db: 1076-1078 first
+    // showed up on 07-31.
+    const FIRST_ID_AFTER_LAUNCH = 1079;
     const img = (key: string) => resolve('/img/[key].png', { key });
     const mapHref = (id: number) => resolve('/[id]', { id: String(id) });
     const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
@@ -54,8 +58,11 @@
                                     <li>
                                         {#if c.field === 'listed'}
                                             <span class={c.new === '1' ? 'text-green' : 'text-red'}>
-                                                {c.old === null ? 'Added to Realms' : c.new === '1' ? 'Relisted' : 'Delisted'}
+                                                {c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'Added to Realms' : c.new === '1' ? 'Relisted' : 'Delisted'}
                                             </span>
+                                            {#if c.old === null && m.id < FIRST_ID_AFTER_LAUNCH}
+                                                <span class="text-gray">(first appearance since site launch)</span>
+                                            {/if}
                                         {:else if c.field === 'image'}
                                             <span class="text-gray">icon:</span>
                                             <span class="inline-flex items-center gap-2 align-middle">
