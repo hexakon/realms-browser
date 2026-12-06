@@ -19,6 +19,20 @@
     const FIRST_ID_AFTER_LAUNCH = 1079;
     const img = (key: string) => resolve('/img/[key].png', { key });
     const mapHref = (id: number) => resolve('/[id]', { id: String(id) });
+    // ponytail: one bucket per map; a listed change wins over field edits in the same day
+    const kind = (m: Day['maps'][number]) => {
+        const l = m.changes.find((c) => c.field === 'listed');
+        if (!l) return 'changed';
+        if (l.old === null && m.id >= FIRST_ID_AFTER_LAUNCH) return 'added';
+        return l.new === '1' ? 'relisted' : 'delisted';
+    };
+    const COUNTS = [
+        ['added', 'text-aqua'],
+        ['relisted', 'text-green'],
+        ['delisted', 'text-red'],
+        ['changed', 'text-yellow']
+    ] as const;
+    const counts = (day: Day) => COUNTS.map(([k, color]) => [k, color, day.maps.filter((m) => kind(m) === k).length] as const).filter(([, , n]) => n);
     const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
 </script>
 
@@ -40,6 +54,13 @@
                     <time datetime={day.date}>{day.date}</time>
                 {/if}
             </p>
+            {#if !single}
+                <p class="-mt-2 mb-3 text-gray text-sm">
+                    {#each counts(day) as [k, color, n], i (k)}
+                        {i ? ', ' : ''}<span class={color}>{n}</span> {k}
+                    {/each}
+                </p>
+            {/if}
             <div class="flex flex-col gap-3">
                 {#each day.maps as m (m.id)}
                     <div class="flex gap-4 bg-stone-900 p-3">
@@ -57,7 +78,7 @@
                                 {#each m.changes as c (c.field)}
                                     <li>
                                         {#if c.field === 'listed'}
-                                            <span class={c.new === '1' ? 'text-green' : 'text-red'}>
+                                            <span class={c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'text-aqua' : c.new === '1' ? 'text-green' : 'text-red'}>
                                                 {c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'Added to Realms' : c.new === '1' ? 'Relisted' : 'Delisted'}
                                             </span>
                                             {#if c.old === null && m.id < FIRST_ID_AFTER_LAUNCH}
