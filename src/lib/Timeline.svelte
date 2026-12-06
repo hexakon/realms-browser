@@ -1,0 +1,89 @@
+<script lang="ts">
+    import { resolve } from '$app/paths';
+    import type { Day } from '$lib/server/history';
+
+    // single: all entries are the same map, so skip the per-entry map header
+    let { days, start, single = false }: { days: Day[]; start: string; single?: boolean } = $props();
+
+    const LABELS: Record<string, string> = { recommendedPlayers: 'players', image: 'icon' };
+    const TYPES: Record<string, string> = {
+        MINIGAME: 'minigame',
+        ADVENTUREMAP: 'adventure',
+        EXPERIENCE: 'experience',
+        WORLD_TEMPLATE: 'world template',
+        INSPIRATION: 'inspiration'
+    };
+    const img = (key: string) => resolve('/img/[key].png', { key });
+    const mapHref = (id: number) => resolve('/[id]', { id: String(id) });
+    const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
+</script>
+
+{#snippet dot()}
+    <span class="top-1 -left-[7px] absolute bg-orange-600 w-3 h-3"></span>
+{/snippet}
+
+<ol class="mx-auto my-8 px-4 max-w-3xl text-white">
+    {#each days as day (day.date)}
+        <li class="relative pb-8 pl-6 border-stone-600 border-l-2">
+            {@render dot()}
+            <p class="mb-3 text-gold">
+                {#if day.since}
+                    <span class="text-gray">Some time between</span>
+                    <time datetime={day.since}>{day.since}</time>
+                    <span class="text-gray">and</span>
+                    <time datetime={day.date}>{day.date}</time>
+                {:else}
+                    <time datetime={day.date}>{day.date}</time>
+                {/if}
+            </p>
+            <div class="flex flex-col gap-3">
+                {#each day.maps as m (m.id)}
+                    <div class="flex gap-4 bg-stone-900 p-3">
+                        {#if !single}
+                            <a href={mapHref(m.id)} class="shrink-0">
+                                <img src={img(m.img)} alt="" width="160" height="160" loading="lazy" class="w-16 h-16" />
+                            </a>
+                        {/if}
+                        <div class="min-w-0 wrap-break-word">
+                            {#if !single}
+                                <a href={mapHref(m.id)} class="hover:underline">{m.name}</a>
+                                <span class="font-five text-darkgray text-xs">#{m.id}</span>
+                            {/if}
+                            <ul class="text-sm">
+                                {#each m.changes as c (c.field)}
+                                    <li>
+                                        {#if c.field === 'listed'}
+                                            <span class={c.new === '1' ? 'text-green' : 'text-red'}>
+                                                {c.old === null ? 'Added to Realms' : c.new === '1' ? 'Relisted' : 'Delisted'}
+                                            </span>
+                                        {:else if c.field === 'image'}
+                                            <span class="text-gray">icon:</span>
+                                            <span class="inline-flex items-center gap-2 align-middle">
+                                                {#if c.old}
+                                                    <img src={img(c.old)} alt="old icon" width="160" height="160" loading="lazy" class="opacity-60 w-12 h-12" />
+                                                    →
+                                                {/if}
+                                                <img src={img(c.new ?? '')} alt="new icon" width="160" height="160" loading="lazy" class="w-12 h-12" />
+                                            </span>
+                                        {:else}
+                                            <span class="text-gray">{LABELS[c.field] ?? c.field}:</span>
+                                            {#if c.old !== null}
+                                                <span class="text-darkgray line-through">{show(c.field, c.old)}</span> →
+                                            {/if}
+                                            <span>{show(c.field, c.new)}</span>
+                                        {/if}
+                                    </li>
+                                {/each}
+                            </ul>
+                        </div>
+                    </div>
+                {/each}
+            </div>
+        </li>
+    {/each}
+    <li class="relative pl-6 border-transparent border-l-2">
+        {@render dot()}
+        <time datetime={start} class="block mb-1 text-gold">{start}</time>
+        <p class="text-gray text-sm">Started tracking. Everything listed at this point may have been released earlier.</p>
+    </li>
+</ol>
