@@ -87,13 +87,13 @@
 {/snippet}
 
 {#snippet dot()}
-    <!-- before: stub joins the line above, which the last li's transparent border doesn't reach -->
-    <span class="top-1 -left-[7px] before:bottom-full before:left-[5px] absolute before:absolute bg-orange-600 before:bg-stone-600 w-3 before:w-0.5 h-3 before:h-1"></span>
+    <span class="top-1 -left-[7px] absolute bg-orange-600 w-3 h-3"></span>
 {/snippet}
 
 <ol class="mx-auto my-8 px-4 max-w-3xl text-white">
     {#each days as day (day.date)}
-        <li class="relative pb-8 pl-6 border-stone-600 last:border-transparent border-l-2">
+        <!-- before: the line, from this dot's top to the next one's; the last dot has none -->
+        <li class="last:before:hidden before:top-1 before:-bottom-1 before:-left-0.5 before:absolute relative before:bg-stone-600 pb-8 pl-6 border-transparent border-l-2 before:w-0.5">
             {@render dot()}
             <p class="mb-3 text-gold">
                 {#if day.since}
@@ -123,7 +123,7 @@
         <li class="relative pl-6 border-transparent border-l-2">
             {@render dot()}
             <time datetime={start} class="block mb-1 text-gold">{start}</time>
-            <p class="text-gray text-sm">{startNote ?? 'Started tracking. Everything listed at this point may have been released earlier.'}</p>
+            <p class="text-gray text-sm">{startNote ?? 'This site began tracking history.'}</p>
             {#if first}
                 <div class="mt-3">
                     <!-- the "listed" line would read as a relisting; the note above covers it -->

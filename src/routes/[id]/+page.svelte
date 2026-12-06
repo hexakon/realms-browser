@@ -14,13 +14,13 @@
 </script>
 
 <svelte:head>
-    <title>{data.map.name} · Realms Library Browser</title>
+    <title>{data.map.name} | Realms Library Browser</title>
     <meta name="description" content={`Update history of ${data.map.name} on Realms.`}>
 </svelte:head>
 
-<header class="flex flex-wrap justify-between gap-x-4 bg-orange-900 px-4 py-2 text-white">
-    <a href={resolve('/')} class="hover:underline">← Realms Library Browser</a>
-    <a href={resolve('/timeline')} class="hover:underline">All changes</a>
+<header class="flex flex-wrap md:justify-center bg-orange-900 text-white">
+    <a href={resolve('/')} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors">← CURRENT LIBRARY</a>
+    <a href={resolve('/timeline')} class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors">↑ TIMELINE</a>
 </header>
 
 <h1 class="sr-only">{data.map.name}</h1>
@@ -37,14 +37,14 @@
 {/snippet}
 
 <div class="gap-2 md:gap-4 grid grid-cols-2 md:grid-cols-[1fr_minmax(0,28rem)_1fr] mx-auto mt-10 px-2 max-w-5xl">
-    <div class="flex flex-col justify-center gap-2 min-w-0">
+    <div class="content-center gap-2 grid auto-rows-fr min-w-0">
         {@render arrow(data.all.prev, 'all categories', false)}
         {@render arrow(data.cat.prev, category, false)}
     </div>
     <div class="order-first md:order-none col-span-2 md:col-span-1">
         <Map {...data.map} id={data.id} src={resolve('/img/[key].png', { key: data.map.img })} show_id categorize={false} />
     </div>
-    <div class="flex flex-col justify-center gap-2 min-w-0">
+    <div class="content-center gap-2 grid auto-rows-fr min-w-0">
         {@render arrow(data.all.next, 'all categories', true)}
         {@render arrow(data.cat.next, category, true)}
     </div>
@@ -53,6 +53,6 @@
 
 <Timeline days={data.days} start={data.start} single first={data.first} startNote={
     data.id >= FIRST_ID_AFTER_LAUNCH ? null
-    : data.first ? 'This map was first published before the site started tracking map history on this day. At the time, the map had these info:'
-    : 'This map was first published and delisted at some point before the site started tracking map history on this day.'
+    : data.first ? 'This map was first published before this site started tracking history. On this day, the map was listed and had the following data:'
+    : 'This map was first published (and delisted) at some point before this site started tracking history.'
 } />
