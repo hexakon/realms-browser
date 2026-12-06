@@ -77,7 +77,7 @@
 
 
 <header class="top-0 left-0 z-2 sticky flex flex-col">
-	<nav class="flex md:justify-center items-stretch bg-orange-900 w-full overflow-x-scroll text-white text-sm md:text-base text-center">
+	<nav class="flex md:justify-center items-stretch bg-orange-900 w-full overflow-x-scroll whitespace-nowrap text-white text-sm md:text-base text-center">
 
 		<button class="flex items-center hover:bg-orange-700 px-4 py-2 transition-colors cursor-pointer" class:bg-orange-950={show_header_options} onclick={() => show_header_options = !show_header_options}>
 			{!show_header_options ? '≡' : '↓'}
@@ -132,9 +132,14 @@
 		<span class="text-darkaqua">{worldtemp.total}</span> world templates, and
 		<span class="text-gold">{inspiration.total}</span> inspirations
 	</p>
-	<a href={resolve('/timeline')} class="bg-stone-600 hover:bg-stone-500 mt-4 px-4 py-1 text-yellow transition-colors">
-		See full timeline
-	</a>
+	<div class="flex sm:flex-row flex-col justify-center gap-2">
+		<a href={resolve('/timeline')} class="bg-stone-600 hover:bg-stone-500 mt-4 px-4 py-1 text-yellow transition-colors">
+			See full timeline →
+		</a>
+		<a href={resolve('/mapdex')} class="bg-stone-600 hover:bg-stone-500 mt-4 px-4 py-1 text-yellow transition-colors">
+			Check out the mapdex →
+		</a>
+	</div>
 </div>
 
 {#if categorize}

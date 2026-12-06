@@ -19,19 +19,16 @@
 
 <h1 class="mt-10 font-bold text-white text-2xl md:text-5xl text-center">MAPDEX</h1>
 
-<div class="flex flex-col justify-center items-center gap-2 my-8 px-2 text-white text-center">
-    <div class="flex flex-col justify-center items-center gap-2 max-w-250">
+<div class="flex flex-col justify-center items-center gap-2 my-8 px-3 text-white text-center">
+    <div class="flex flex-col justify-center items-center gap-4 max-w-250">
         <p>
             Since 2013, there have been approximately
-            <span class="text-gray decoration-2 decoration-dotted underline underline-offset-2">{data.maps.length-56}</span>
-            unique maps seen in Realms history.
-        </p>
-        <p>
-            Since this site launched in 22 July 2026,
+            <span class="text-gray">{data.maps.length-56}</span>
+            unique maps seen in Realms history. After this site launched,
             <span class="text-lightpurple">{data.maps.length-byType('')}</span>
             (<span class="text-darkpurple">
                 {((data.maps.length-byType('')) / (data.maps.length-56) * 100).toFixed(2)}%
-            </span>) maps have been recorded:
+            </span>) of those maps have been recorded:
         </p>
         <p>
             <span class="text-red">{byType('MINIGAME')}</span> minigames,
@@ -74,7 +71,7 @@
     </div>
 </div>
 
-<div class="flex flex-col gap-3 mx-auto mb-20 px-2 max-w-250">
+<div class="flex flex-col gap-3 mx-auto mb-20 px-3 max-w-250">
     <p class="font-bold text-white">
         Why are there so many unknown maps?
     </p>
