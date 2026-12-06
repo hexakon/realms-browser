@@ -24,17 +24,32 @@ export const image = (key: string) => {
 	return (db.prepare("SELECT value FROM changes WHERE field = 'image' AND map_id = ? AND date = ?").get(id, date) as { value: string }).value
 }
 
-// Latest name/icon/listed state of one map, or undefined if never seen.
+// Latest value of every field of one map (kept through delistings), or undefined if never seen.
+// image is a key into /img/[key].png.
 export function mapInfo(id: number) {
-	const rows = db.prepare("SELECT date, field, value FROM changes WHERE map_id = ? AND field IN ('name', 'image', 'listed') ORDER BY date").all(id) as { date: string; field: string; value: string }[]
+	const rows = db
+		.prepare("SELECT date, field, CASE WHEN field = 'image' THEN NULL ELSE value END AS value FROM changes WHERE map_id = ? ORDER BY date")
+		.all(id) as { date: string; field: string; value: string | null }[]
 	if (!rows.length) return
-	const info = { name: '', img: '', listed: true }
-	for (const r of rows) {
-		if (r.field === 'name') info.name = r.value
-		if (r.field === 'image') info.img = `${id}-${r.date}`
-		if (r.field === 'listed') info.listed = r.value === '1'
+	const f: Record<string, string> = {}
+	for (const r of rows) f[r.field] = r.field === 'image' ? `${id}-${r.date}` : (r.value ?? '')
+	return {
+		name: f.name ?? '', img: f.image ?? '', listed: f.listed === '1', type: f.type ?? '', version: f.version ?? '',
+		author: f.author ?? '', link: f.link ?? '', trailer: f.trailer ?? '', recommendedPlayers: f.recommendedPlayers ?? ''
 	}
-	return info
+}
+
+// Latest name and type of every map, sorted by id. Built once per build, shared by all /[id] pages.
+let index: { id: number; name: string; type: string }[] | undefined
+export function mapIndex() {
+	if (index) return index
+	const byId = new Map<number, { id: number; name: string; type: string }>()
+	for (const r of db.prepare("SELECT map_id, field, value FROM changes WHERE field IN ('name', 'type') ORDER BY date").all() as { map_id: number; field: 'name' | 'type'; value: string }[]) {
+		const m = byId.get(r.map_id) ?? { id: r.map_id, name: '', type: '' }
+		m[r.field] = r.value
+		byId.set(r.map_id, m)
+	}
+	return (index = [...byId.values()].sort((a, b) => a.id - b.id))
 }
 
 // Days newest first; each day groups its changes per map.

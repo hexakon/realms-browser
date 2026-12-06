@@ -7,7 +7,7 @@
         WORLD_TEMPLATE: 'world template',
         INSPIRATION: 'inspiration'
     }
-    let { id, name, type, version, author, link, image, trailer, recommendedPlayers, show_id, categorize=true } = $props();
+    let { id, name, type, version, author, link, image = "", trailer, recommendedPlayers, show_id, categorize=true, src = `data:image/png;base64,${image}` } = $props();
 </script>
 
 
@@ -23,7 +23,7 @@
         </span><br>
     {/if}
     <div class="flex flex-row mb-4">
-        <img src={`data:image/png;base64,${image}`} alt="icon" width=160 height=160 class="drop-shadow-lg mr-4 w-24 h-24">
+        <img {src} alt="icon" width=160 height=160 class="drop-shadow-lg mr-4 w-24 h-24">
         <div class="flex flex-col justify-between min-w-0 wrap-break-word">
             <a href={resolve('/[id]', { id: String(id) })} class="text-white hover:underline">
                 {name}

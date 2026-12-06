@@ -1,7 +1,16 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import Timeline from '$lib/Timeline.svelte';
+    import Map from '$lib/Map.svelte';
     let { data } = $props();
+    const CATEGORIES: Record<string, string> = {
+        MINIGAME: 'minigames',
+        ADVENTUREMAP: 'adventures',
+        EXPERIENCE: 'experiences',
+        WORLD_TEMPLATE: 'world templates',
+        INSPIRATION: 'inspiration'
+    };
+    const category = $derived(CATEGORIES[data.map.type] ?? data.map.type);
 </script>
 
 <svelte:head>
@@ -14,11 +23,32 @@
     <a href={resolve('/timeline')} class="hover:underline">All changes</a>
 </header>
 
-<div class="flex flex-col items-center gap-2 mt-10 px-4 text-white text-center">
-    <img src={resolve('/img/[key].png', { key: data.map.img })} alt="" width="160" height="160" class="drop-shadow-lg w-24 h-24" />
-    <h1 class="font-bold text-2xl md:text-4xl">{data.map.name}</h1>
-    <span class="font-five text-darkgray text-xs">#{data.id}</span>
-    {#if !data.map.listed}<span class="text-red">Currently delisted</span>{/if}
+<h1 class="sr-only">{data.map.name}</h1>
+{#snippet arrow(m: { id: number; name: string } | undefined, label: string, next: boolean)}
+    {#if m}
+        <a href={resolve('/[id]', { id: String(m.id) })} class="flex flex-col bg-stone-600 hover:bg-stone-500 px-3 py-2 min-w-0 text-white transition-colors" class:items-end={next} class:text-right={next}>
+            <span class="text-gray text-xs">{label}</span>
+            <span class="text-yellow">{next ? '' : '← '}<span class="font-five text-xs">#{m.id}</span>{next ? ' →' : ''}</span>
+            <span class="w-full text-sm truncate">{m.name}</span>
+        </a>
+    {:else}
+        <span class="flex justify-center items-center bg-stone-800 px-3 py-2 text-darkgray text-sm">no {next ? 'next' : 'previous'} map</span>
+    {/if}
+{/snippet}
+
+<div class="gap-2 md:gap-4 grid grid-cols-2 md:grid-cols-[1fr_minmax(0,28rem)_1fr] mx-auto mt-10 px-2 max-w-5xl">
+    <div class="flex flex-col justify-center gap-2 min-w-0">
+        {@render arrow(data.all.prev, 'all categories', false)}
+        {@render arrow(data.cat.prev, category, false)}
+    </div>
+    <div class="order-first md:order-none col-span-2 md:col-span-1">
+        <Map {...data.map} id={data.id} src={resolve('/img/[key].png', { key: data.map.img })} show_id categorize={false} />
+    </div>
+    <div class="flex flex-col justify-center gap-2 min-w-0">
+        {@render arrow(data.all.next, 'all categories', true)}
+        {@render arrow(data.cat.next, category, true)}
+    </div>
 </div>
+{#if !data.map.listed}<p class="mt-2 text-red text-center">Currently delisted</p>{/if}
 
 <Timeline days={data.days} start={data.start} single />
