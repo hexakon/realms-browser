@@ -2,7 +2,7 @@
     // Maps below this id were released before tracking began, so a first sighting
     // after launch is a relisting. Not derivable from the db: 1076-1078 first
     // showed up on 07-31.
-    export const FIRST_ID_AFTER_LAUNCH = 1079;
+    export const FIRST_ID_AFTER_LAUNCH = 1076;
 </script>
 
 <script lang="ts">
