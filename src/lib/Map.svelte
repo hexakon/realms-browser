@@ -1,12 +1,15 @@
-<script lang="ts">
-    import { resolve } from '$app/paths';
-    const MAPPING = {
+<script lang="ts" module>
+    export const MAPPING: Record<string, string> = {
         MINIGAME: 'minigame',
         ADVENTUREMAP: 'adventure',
         EXPERIENCE: 'experience',
         WORLD_TEMPLATE: 'world template',
         INSPIRATION: 'inspiration'
     }
+</script>
+
+<script lang="ts">
+    import { resolve } from '$app/paths';
     let { id, name, type, version, author, link, image = "", trailer, recommendedPlayers, show_id, categorize=true, src = `data:image/png;base64,${image}` } = $props();
 </script>
 

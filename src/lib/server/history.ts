@@ -14,8 +14,6 @@ export type Day = { date: string; since?: string; maps: Entry[] }
 // The first recorded date is a baseline snapshot, not real changes.
 export const start = (db.prepare('SELECT MIN(date) AS d FROM changes').get() as { d: string }).d
 
-export const mapIds = () => (db.prepare('SELECT DISTINCT map_id FROM changes').all() as { map_id: number }[]).map((r) => r.map_id)
-
 export const imageKeys = () =>
 	(db.prepare("SELECT map_id || '-' || date AS k FROM changes WHERE field = 'image'").all() as { k: string }[]).map((r) => r.k)
 
@@ -40,17 +38,13 @@ export function mapInfo(id: number) {
 }
 
 // Latest name and type of every map, sorted by id. Built once per build, shared by all /[id] pages.
-let index: { id: number; name: string; type: string }[] | undefined
-export function mapIndex() {
-	if (index) return index
-	const byId = new Map<number, { id: number; name: string; type: string }>()
-	for (const r of db.prepare("SELECT map_id, field, value FROM changes WHERE field IN ('name', 'type') ORDER BY date").all() as { map_id: number; field: 'name' | 'type'; value: string }[]) {
-		const m = byId.get(r.map_id) ?? { id: r.map_id, name: '', type: '' }
-		m[r.field] = r.value
-		byId.set(r.map_id, m)
-	}
-	return (index = [...byId.values()].sort((a, b) => a.id - b.id))
+const byId = new Map<number, { id: number; name: string; type: string }>()
+for (const r of db.prepare("SELECT map_id, field, value FROM changes WHERE field IN ('name', 'type') ORDER BY date").all() as { map_id: number; field: 'name' | 'type'; value: string }[]) {
+	const m = byId.get(r.map_id) ?? { id: r.map_id, name: '', type: '' }
+	m[r.field] = r.value
+	byId.set(r.map_id, m)
 }
+export const mapIndex = [...byId.values()].sort((a, b) => a.id - b.id)
 
 // Days newest first; each day groups its changes per map.
 // For one map, the start snapshot is included as the last day.

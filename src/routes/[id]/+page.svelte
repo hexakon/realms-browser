@@ -52,11 +52,9 @@
 </div>
 {#if !data.map.listed}<p class="mt-2 text-red text-center">Currently delisted</p>{/if}
 
-{#if data.known}<Timeline days={data.days} start={data.start} single first={data.first} startNote={
-    data.id >= FIRST_ID_AFTER_LAUNCH ? null
+<Timeline days={data.days} start={data.start} single first={data.first} startNote={
+    !data.known ? 'This map was already published and delisted before this site started tracking history. Info will be archived here if it ever gets relisted.'
+    : data.id >= FIRST_ID_AFTER_LAUNCH ? null
     : data.first ? 'This map was already published before this site started tracking history. On this date, the map was listed and had the following data:'
     : 'This map was already published and delisted at some point before this site started tracking history.'
 } />
-{:else}
-<Timeline days={data.days} start={data.start} single first={data.first} startNote="This map was already published and delisted before this site started tracking history. Info will be archived here if it ever gets relisted." />
-{/if}

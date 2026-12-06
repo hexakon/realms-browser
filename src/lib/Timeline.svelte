@@ -7,8 +7,8 @@
 
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import type { Day, Entry } from '$lib/server/history';
-    import TimelineMap from '$lib/TimelineMap.svelte';
+    import type { Change, Day, Entry } from '$lib/server/history';
+    import { MAPPING } from '$lib/Map.svelte';
 
     // single: all entries are the same map, so skip the per-entry map header
     // startNote: replaces the "started tracking" text; null hides that entry entirely
@@ -16,13 +16,6 @@
     let { days, start, single = false, startNote, first }: { days: Day[]; start: string; single?: boolean; startNote?: string | null; first?: Entry } = $props();
 
     const LABELS: Record<string, string> = { recommendedPlayers: 'players', image: 'icon' };
-    const TYPES: Record<string, string> = {
-        MINIGAME: 'minigame',
-        ADVENTUREMAP: 'adventure',
-        EXPERIENCE: 'experience',
-        WORLD_TEMPLATE: 'world template',
-        INSPIRATION: 'inspiration'
-    };
     const img = (key: string) => resolve('/img/[key].png', { key });
     const mapHref = (id: number) => resolve('/[id]', { id: String(id) });
     // ponytail: one bucket per map; a listed change wins over field edits in the same day
@@ -38,10 +31,11 @@
         ['delisted', 'text-red'],
         ['changed', 'text-yellow']
     ] as const;
+    const COLOR: Record<string, string> = Object.fromEntries(COUNTS);
     const counts = (day: Day) => COUNTS.map(([k, color]) => [k, color, day.maps.filter((m) => kind(m) === k).length] as const).filter(([, , n]) => n);
     // first sightings (added / first relisting) carry the whole map as "changes"; the map page has those
     const shown = (m: Entry) => (!single && m.changes.some((c) => c.field === 'listed' && c.old === null) ? m.changes.filter((c) => c.field === 'listed') : m.changes);
-    const show = (field: string, v: string | null) => (field === 'type' ? (TYPES[v ?? ''] ?? v) : v) || '(none)';
+    const show = (field: string, v: string | null) => (field === 'type' ? (MAPPING[v ?? ''] ?? v) : v) || '(none)';
     // a delisting that came with field edits needs the full row, so it goes with "changed".
     // relisting always bumps the version, which the card shows, so relisted stays a card.
     const group = (m: Entry) => (kind(m) !== 'relisted' && shown(m).length > 1 ? 'changed' : kind(m));
@@ -64,9 +58,8 @@
                 {#each shown(m) as c (c.field)}
                     <li>
                         {#if c.field === 'listed'}
-                            <span class={c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'text-aqua' : c.new === '1' ? 'text-green' : 'text-red'}>
-                                {c.old === null && m.id >= FIRST_ID_AFTER_LAUNCH ? 'Added to Realms' : c.new === '1' ? 'Relisted' : 'Delisted'}
-                            </span>
+                            {@const k = kind(m)}
+                            <span class={COLOR[k]}>{k === 'added' ? 'Added to Realms' : k === 'relisted' ? 'Relisted' : 'Delisted'}</span>
                             {#if c.old === null && m.id < FIRST_ID_AFTER_LAUNCH}
                                 <span class="text-gray">(first appearance since site launch)</span>
                             {/if}
@@ -93,6 +86,23 @@
     </div>
 {/snippet}
 
+<!-- compact card for groups where only the map's identity matters (added/relisted/delisted) -->
+{#snippet card(m: Entry, version?: Change)}
+    <a href={mapHref(m.id)} class="group flex items-center gap-3 bg-stone-900 p-2 min-w-0">
+        <img src={img(m.img)} alt="" width="160" height="160" loading="lazy" class="w-12 h-12 shrink-0" />
+        <span class="min-w-0 text-sm wrap-break-word">
+            <span class="group-hover:underline">{m.name}</span>
+            <span class="font-five text-darkgray text-xs">#{m.id}</span>
+            {#if version}
+                <span class="block text-xs">
+                    {#if version.old !== null}<span class="text-darkgray line-through">{version.old}</span> →{/if}
+                    <span class="text-gray">{version.new}</span>
+                </span>
+            {/if}
+        </span>
+    </a>
+{/snippet}
+
 <!-- ponytail: checkbox + peer-checked instead of a click handler, these pages ship with csr = false (no JS) -->
 {#snippet dot()}
     <input
@@ -112,10 +122,8 @@
                     <span class="text-gray">Some time between</span>
                     <time datetime={day.since}>{day.since}</time>
                     <span class="text-gray">and</span>
-                    <time datetime={day.date}>{day.date}</time>
-                {:else}
-                    <time datetime={day.date}>{day.date}</time>
                 {/if}
+                <time datetime={day.date}>{day.date}</time>
             </p>
             {#if !single}
                 <p class="-mt-2 mb-3 text-gray text-sm">
@@ -142,7 +150,7 @@
                             {:else}
                                 <div class="gap-3 grid grid-cols-2 sm:grid-cols-3">
                                     {#each ms as m (m.id)}
-                                        <TimelineMap id={m.id} name={m.name} img={m.img} version={k === 'relisted' ? m.changes.find((c) => c.field === 'version') : undefined} />
+                                        {@render card(m, k === 'relisted' ? m.changes.find((c) => c.field === 'version') : undefined)}
                                     {/each}
                                 </div>
                             {/if}
