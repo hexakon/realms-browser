@@ -39,6 +39,7 @@
     // a delisting that came with field edits needs the full row, so it goes with "changed".
     // relisting always bumps the version, which the card shows, so relisted stays a card.
     const group = (m: Entry) => (kind(m) !== 'relisted' && shown(m).length > 1 ? 'changed' : kind(m));
+    const versionOnly = (m: Entry) => m.changes.every((c) => c.field === 'version');
     const groups = (day: Day) => COUNTS.map(([k, color]) => [k, color, day.maps.filter((m) => group(m) === k)] as const).filter(([, , ms]) => ms.length);
 </script>
 
@@ -86,7 +87,7 @@
     </div>
 {/snippet}
 
-<!-- compact card for groups where only the map's identity matters (added/relisted/delisted) -->
+<!-- compact card for groups where only the map's identity matters (added/relisted/delisted), or only its version changed -->
 {#snippet card(m: Entry, version?: Change)}
     <a href={mapHref(m.id)} class="group flex items-center gap-3 bg-stone-900 p-2 min-w-0">
         <img src={img(m.img)} alt="" width="160" height="160" loading="lazy" class="w-12 h-12 shrink-0" />
@@ -139,21 +140,22 @@
                     {/each}
                 {:else}
                     {#each groups(day) as [k, color, ms] (k)}
+                        {@const full = k === 'changed' ? ms.filter((m) => !versionOnly(m)) : []}
+                        {@const cards = k === 'changed' ? ms.filter(versionOnly) : ms}
                         <div>
                             <p class="mb-1 text-sm {color}">{k}</p>
-                            {#if k === 'changed'}
-                                <div class="flex flex-col gap-3">
-                                    {#each ms as m (m.id)}
-                                        {@render entry(m)}
-                                    {/each}
-                                </div>
-                            {:else}
-                                <div class="gap-3 grid grid-cols-2 sm:grid-cols-3">
-                                    {#each ms as m (m.id)}
-                                        {@render card(m, k === 'relisted' ? m.changes.find((c) => c.field === 'version') : undefined)}
-                                    {/each}
-                                </div>
-                            {/if}
+                            <div class="flex flex-col gap-3">
+                                {#if cards.length}
+                                    <div class="gap-3 grid grid-cols-2 sm:grid-cols-3">
+                                        {#each cards as m (m.id)}
+                                            {@render card(m, k === 'relisted' || k === 'changed' ? m.changes.find((c) => c.field === 'version') : undefined)}
+                                        {/each}
+                                    </div>
+                                {/if}
+                                {#each full as m (m.id)}
+                                    {@render entry(m)}
+                                {/each}
+                            </div>
                         </div>
                     {/each}
                 {/if}
